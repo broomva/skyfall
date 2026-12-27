@@ -20,12 +20,15 @@ public enum VoiceEngineKind: String, Sendable, CaseIterable {
     case qwen3ASR
     /// Apple's on-device SpeechAnalyzer + DictationTranscriber.
     case appleSpeechAnalyzer
+    /// ElevenLabs Scribe v2 Realtime cloud WebSocket STT.
+    case elevenLabs
 
     public var displayName: String {
         switch self {
         case .parakeet: return "Parakeet TDT 0.6B int8"
         case .qwen3ASR: return "Qwen3-ASR 0.6B int8"
         case .appleSpeechAnalyzer: return "Apple SpeechAnalyzer"
+        case .elevenLabs: return "ElevenLabs Scribe v2"
         }
     }
 
@@ -34,12 +37,13 @@ public enum VoiceEngineKind: String, Sendable, CaseIterable {
         case .parakeet: return "Recommended · best at general commands, needs a download"
         case .qwen3ASR: return "Mandarin, English and mixed speech · needs a download"
         case .appleSpeechAnalyzer: return "Best at the names of your apps · on this Mac, no extra model"
+        case .elevenLabs: return "Cloud realtime speech · uses ELEVENLABS_API_KEY, no local voice model"
         }
     }
 }
 
 public enum ReplyVoiceEngine: String, CaseIterable, Sendable {
-    case system, kokoro
+    case system, kokoro, elevenLabs
 }
 
 public struct VoiceSettings {
@@ -54,6 +58,9 @@ public struct VoiceSettings {
     public static let kokoroSpeakerIdKey = "skyfall.kokoroSpeakerId"
     public static let replyVoiceKey = "skyfall.replyVoice"
     public static let replySpeedKey = "skyfall.replySpeed"
+    public static let elevenLabsApiKeyKey = "skyfall.elevenLabsApiKey"
+    public static let elevenLabsVoiceIdKey = "skyfall.elevenLabsVoiceId"
+    public static let defaultElevenLabsVoiceId = "JBFqnCBsd6RMkjVDRZzb"
 
     public static let defaultSpeechLanguage = "en-US"
     /// Times the system's own speaking rate.
@@ -178,5 +185,41 @@ public struct VoiceSettings {
             return min(max(speed, Self.replySpeeds.lowerBound), Self.replySpeeds.upperBound)
         }
         nonmutating set { defaults.set(newValue, forKey: Self.replySpeedKey) }
+    }
+
+    /// Optional Settings override for ElevenLabs API key; nil falls back to
+    /// ELEVENLABS_API_KEY env var and ~/.elevenlabs/api_key.
+    public var elevenLabsApiKey: String? {
+        get { defaults.string(forKey: Self.elevenLabsApiKeyKey) }
+        nonmutating set {
+            let trimmed = newValue?.trimmingCharacters(in: .whitespacesAndNewlines)
+            if let trimmed, !trimmed.isEmpty {
+                defaults.set(trimmed, forKey: Self.elevenLabsApiKeyKey)
+            } else {
+                defaults.removeObject(forKey: Self.elevenLabsApiKeyKey)
+            }
+        }
+    }
+
+    /// ElevenLabs voice ID for spoken replies (default: George).
+    public var elevenLabsVoiceId: String {
+        get {
+            let stored = defaults.string(forKey: Self.elevenLabsVoiceIdKey)?
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            if let stored, !stored.isEmpty { return stored }
+            if let env = ProcessInfo.processInfo.environment["ELEVENLABS_VOICE_ID"]?
+                .trimmingCharacters(in: .whitespacesAndNewlines), !env.isEmpty {
+                return env
+            }
+            return Self.defaultElevenLabsVoiceId
+        }
+        nonmutating set {
+            let trimmed = newValue.trimmingCharacters(in: .whitespacesAndNewlines)
+            if trimmed.isEmpty {
+                defaults.removeObject(forKey: Self.elevenLabsVoiceIdKey)
+            } else {
+                defaults.set(trimmed, forKey: Self.elevenLabsVoiceIdKey)
+            }
+        }
     }
 }

@@ -483,3 +483,8 @@
 "shortcuts.control" = "⌃Space";
 "shortcuts.controlShift" = "⌃⇧Space";
 "shortcuts.unavailable" = "Skyfall: the shortcut for typing a request is not available";
+
+"voice.elevenLabs" = "ElevenLabs Scribe v2";
+"voice.elevenLabs.detail" = "Cloud realtime speech · uses ELEVENLABS_API_KEY or ~/.elevenlabs/api_key, no extra model.";
+"reply.elevenLabs" = "ElevenLabs Flash v2.5";
+"reply.elevenLabs.detail" = "Cloud neural replies via ElevenLabs API (falls back to system voice offline).";

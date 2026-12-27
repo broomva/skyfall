@@ -729,6 +729,7 @@ private struct SettingsPane: View {
         case .parakeet: "voice.parakeet"
         case .qwen3ASR: "voice.qwen3ASR"
         case .appleSpeechAnalyzer: "voice.apple"
+        case .elevenLabs: "voice.elevenLabs"
         }
     }
 
@@ -737,6 +738,7 @@ private struct SettingsPane: View {
         case .parakeet: "voice.parakeet.detail"
         case .qwen3ASR: "voice.qwen3ASR.detail"
         case .appleSpeechAnalyzer: "voice.apple.detail"
+        case .elevenLabs: "voice.elevenLabs.detail"
         }
     }
 

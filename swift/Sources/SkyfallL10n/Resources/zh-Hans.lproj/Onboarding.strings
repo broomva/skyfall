@@ -152,3 +152,6 @@
 "error.status" = "服务器返回了状态码 %@。";
 "error.extraction" = "解压失败，tar 退出码为 %@。";
 "error.keychain" = "security 命令已退出，退出码为 %@";
+
+"voice.elevenLabs.title" = "ElevenLabs Scribe v2";
+"voice.elevenLabs.detail" = "云端实时语音识别 · 使用 ElevenLabs API 密钥，无需下载。";

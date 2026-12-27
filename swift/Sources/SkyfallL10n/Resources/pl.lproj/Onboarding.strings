@@ -152,3 +152,6 @@
 "error.status" = "Serwer zwrócił kod %@.";
 "error.extraction" = "Rozpakowanie archiwum nie powiodło się (kod tar: %@).";
 "error.keychain" = "narzędzie security zakończyło się kodem %@";
+
+"voice.elevenLabs.title" = "ElevenLabs Scribe v2";
+"voice.elevenLabs.detail" = "Rozpoznawanie w chmurze · używa klucza ElevenLabs, bez pobierania.";

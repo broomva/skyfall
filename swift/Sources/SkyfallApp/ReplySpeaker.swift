@@ -43,6 +43,8 @@ final class ReplySpeaker: ReplySpeaking {
     private let system: (SpokenAs) -> any ReplyPlayback
     private let neural: (SherpaTtsEngine) -> any ReplyPlayback
     private var engine: SherpaTtsEngine?
+    private var elevenLabsEngine: ElevenLabsTtsEngine?
+    private var elevenLabsSignature: String?
     private var playback: (any ReplyPlayback)?
     private var currentID: UUID?
     var onChange: ((String?) -> Void)?
@@ -74,7 +76,24 @@ final class ReplySpeaker: ReplySpeaking {
         // Kept through a fallback to the system voice: it is the same reply.
         isSpeakingAnswer = isAnswer
         if settings.replyEngine != .kokoro { engine = nil }
-        if settings.replyEngine == .kokoro,
+        if settings.replyEngine != .elevenLabs {
+            elevenLabsEngine = nil
+            elevenLabsSignature = nil
+        }
+        if settings.replyEngine == .elevenLabs,
+           let apiKey = ElevenLabsCredentials.resolve(override: settings.elevenLabsApiKey) {
+            let voiceId = settings.elevenLabsVoiceId
+            let sig = "\(apiKey.hashValue):\(voiceId)"
+            let tts: ElevenLabsTtsEngine
+            if let existing = elevenLabsEngine, elevenLabsSignature == sig {
+                tts = existing
+            } else {
+                tts = ElevenLabsTtsEngine(apiKey: apiKey, voiceId: voiceId)
+                elevenLabsEngine = tts
+                elevenLabsSignature = sig
+            }
+            start(SherpaTtsPlayback(engine: tts), text: trimmed, as: spoken)
+        } else if settings.replyEngine == .kokoro,
             ReplyVoices.kokoroLanguages.contains(spoken.language ?? ReplyVoices.language(of: trimmed)) {
             let engine = engine ?? SherpaTtsEngine(modelsRoot: SkyfallCore.modelRoot())
             self.engine = engine

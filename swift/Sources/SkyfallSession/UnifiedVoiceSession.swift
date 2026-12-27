@@ -119,12 +119,14 @@ public final class VoiceAudioFeeder: @unchecked Sendable {
 public enum UnifiedVoiceSessionError: Error, CustomStringConvertible {
     case parakeetUnavailable(String)
     case appleUnavailable(String)
+    case elevenLabsUnavailable(String)
     case notStarted
 
     public var description: String {
         switch self {
         case .parakeetUnavailable(let message): return message
         case .appleUnavailable(let message): return message
+        case .elevenLabsUnavailable(let message): return message
         case .notStarted: return "voice session not started"
         }
     }
@@ -171,6 +173,11 @@ public final class UnifiedVoiceSession {
     private var pauseDetector = PauseDetector()
     /// The speaker paused, and what they said until then is not decoded yet.
     private var pauseToDecode = false
+
+    // ElevenLabs state (Scribe v2 Realtime)
+    private var elevenLabsEngine: ElevenLabsSpeechEngine?
+    private var elevenLabsSpeaking = false
+    private var elevenLabsSpeechStart = 0
 
     // Apple state (SpeechAnalyzer)
     private var appleEngine: AppleSpeechEngine?
@@ -259,8 +266,33 @@ public final class UnifiedVoiceSession {
                 throw UnifiedVoiceSessionError.appleUnavailable("\(error)")
             }
             startAppleConsumers(engine: engine)
+
+        case .elevenLabs:
+            let engine = try Self.makeElevenLabsEngine(silenceMs: silenceMs)
+            elevenLabsEngine = engine
+            do {
+                try await engine.start()
+            } catch {
+                elevenLabsEngine = nil
+                throw UnifiedVoiceSessionError.elevenLabsUnavailable("\(error)")
+            }
+            startElevenLabsConsumers(engine: engine)
         }
         started = true
+    }
+
+    private static func makeElevenLabsEngine(silenceMs: Double) throws -> ElevenLabsSpeechEngine {
+        let settings = VoiceSettings()
+        guard let apiKey = ElevenLabsCredentials.resolve(override: settings.elevenLabsApiKey) else {
+            throw UnifiedVoiceSessionError.elevenLabsUnavailable(
+                ElevenLabsVoiceError.missingApiKey.localizedDescription
+            )
+        }
+        return ElevenLabsSpeechEngine(
+            apiKey: apiKey,
+            language: settings.speechLanguage,
+            silenceMs: max(silenceMs, 500)
+        )
     }
 
     private static func makeAppleEngine() -> AppleSpeechEngine {
@@ -285,6 +317,8 @@ public final class UnifiedVoiceSession {
             await decodeTail?.value
         case .appleSpeechAnalyzer:
             await flushApple()
+        case .elevenLabs:
+            await flushElevenLabs()
         }
     }
 
@@ -301,6 +335,8 @@ public final class UnifiedVoiceSession {
         speaking = false
         pauseDetector = PauseDetector()
         pauseToDecode = false
+        elevenLabsSpeaking = false
+        elevenLabsSpeechStart = 0
         appleSpeaking = false
         appleSpeechStart = 0
         lastApplePartial = ""
@@ -326,6 +362,18 @@ public final class UnifiedVoiceSession {
             } catch {
                 appleEngine = nil
             }
+        case .elevenLabs:
+            consumersTask?.cancel()
+            consumersTask = nil
+            elevenLabsEngine?.stop()
+            do {
+                let engine = try Self.makeElevenLabsEngine(silenceMs: silenceMs)
+                elevenLabsEngine = engine
+                try await engine.start()
+                startElevenLabsConsumers(engine: engine)
+            } catch {
+                elevenLabsEngine = nil
+            }
         }
     }
 
@@ -343,6 +391,8 @@ public final class UnifiedVoiceSession {
         parakeetEngine = nil
         appleEngine?.stop()
         appleEngine = nil
+        elevenLabsEngine?.stop()
+        elevenLabsEngine = nil
         eventContinuation.finish()
     }
 
@@ -357,6 +407,8 @@ public final class UnifiedVoiceSession {
         case .appleSpeechAnalyzer:
             // One sound decides and is written down here: the voice alone would bring words of a video along.
             acceptApple(item.sound.judged)
+        case .elevenLabs:
+            acceptElevenLabs(item.sound.judged)
         }
     }
 

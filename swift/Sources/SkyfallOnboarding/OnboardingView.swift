@@ -408,6 +408,14 @@ public struct OnboardingRootView: View {
                     state.setVoiceEngine(.appleSpeechAnalyzer)
                 }
                 voiceChoice(
+                    title: string("voice.elevenLabs.title"),
+                    detail: string("voice.elevenLabs.detail"),
+                    selected: state.includeVoice && state.voiceEngine == .elevenLabs
+                ) {
+                    state.setIncludeVoice(true)
+                    state.setVoiceEngine(.elevenLabs)
+                }
+                voiceChoice(
                     title: string("voice.skip.title"),
                     detail: string("voice.skip.detail"),
                     selected: !state.includeVoice

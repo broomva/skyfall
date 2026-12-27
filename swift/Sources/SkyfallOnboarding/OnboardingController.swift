@@ -143,7 +143,7 @@ public final class OnboardingController {
                 result += lock.voice
             case .qwen3ASR:
                 result += lock.qwen3ASRStack
-            case .appleSpeechAnalyzer:
+            case .appleSpeechAnalyzer, .elevenLabs:
                 break
             }
         }
