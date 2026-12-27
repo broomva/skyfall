@@ -152,3 +152,6 @@
 "error.status" = "The server responded with status %@.";
 "error.extraction" = "Extracting the archive failed (tar exit %@).";
 "error.keychain" = "security exited %@";
+
+"voice.elevenLabs.title" = "ElevenLabs Scribe v2";
+"voice.elevenLabs.detail" = "Cloud realtime speech · uses your ElevenLabs API key, no download.";

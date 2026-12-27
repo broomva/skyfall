@@ -483,3 +483,8 @@
 "shortcuts.control" = "⌃Spacja";
 "shortcuts.controlShift" = "⌃⇧Spacja";
 "shortcuts.unavailable" = "Skyfall: skrót do wpisywania poleceń jest niedostępny";
+
+"voice.elevenLabs" = "ElevenLabs Scribe v2";
+"voice.elevenLabs.detail" = "Rozpoznawanie mowy w chmurze · używa ELEVENLABS_API_KEY lub ~/.elevenlabs/api_key, bez pobierania.";
+"reply.elevenLabs" = "ElevenLabs Flash v2.5";
+"reply.elevenLabs.detail" = "Odpowiedzi głosowe ElevenLabs (offline przełącza się na głos systemowy).";

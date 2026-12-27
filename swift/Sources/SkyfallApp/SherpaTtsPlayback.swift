@@ -15,6 +15,7 @@ extension ReplySynthesis {
 }
 
 extension SherpaTtsEngine: ReplySynthesis {}
+extension ElevenLabsTtsEngine: ReplySynthesis {}
 
 @MainActor
 protocol ReplyAudioOutput: AnyObject {

@@ -320,7 +320,7 @@ struct SpeechLanguageRow: View {
                  : l10n.string("voice.language.apple", table: .settings))
         }
         .pickerStyle(.menu)
-        .disabled(engine != .appleSpeechAnalyzer)
+        .disabled(engine != .appleSpeechAnalyzer && engine != .elevenLabs)
         .task { languages = await AppleSpeechEngine.supportedLanguages() }
     }
 
@@ -627,10 +627,13 @@ struct ReplyVoiceRows: View {
 
     var body: some View {
         Group {
-            let available = engine == .system || kokoroDirectory(modelsRoot: SkyfallCore.modelRoot()) != nil
+            let available = engine == .system
+                || (engine == .elevenLabs && ElevenLabsCredentials.isConfigured(override: VoiceSettings().elevenLabsApiKey))
+                || (engine == .kokoro && kokoroDirectory(modelsRoot: SkyfallCore.modelRoot()) != nil)
             Picker(l10n.string("reply.engine", table: .settings), selection: $engine) {
                 Text(l10n.string("reply.system", table: .settings)).tag(ReplyVoiceEngine.system)
                 Text(l10n.string("reply.kokoro", table: .settings)).tag(ReplyVoiceEngine.kokoro)
+                Text(l10n.string("reply.elevenLabs", table: .settings)).tag(ReplyVoiceEngine.elevenLabs)
             }
             .pickerStyle(.menu)
             .onChange(of: engine) {
@@ -649,6 +652,18 @@ struct ReplyVoiceRows: View {
                     Text(l10n.string("reply.more", table: .settings))
                 }
                 .onChange(of: voice) { VoiceSettings().replyVoice = voice }
+            } else if engine == .elevenLabs {
+                LabeledContent {
+                    HStack(spacing: 8) {
+                        Text(VoiceSettings().elevenLabsVoiceId)
+                            .font(.system(.caption, design: .monospaced))
+                            .foregroundStyle(.secondary)
+                        playButton
+                    }
+                } label: {
+                    Text(l10n.string("reply.elevenLabs", table: .settings))
+                    Text(l10n.string("reply.elevenLabs.detail", table: .settings))
+                }
             } else if available {
                 LabeledContent {
                     HStack(spacing: 8) {

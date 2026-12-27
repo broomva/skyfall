@@ -483,3 +483,8 @@
 "shortcuts.control" = "⌃空格键";
 "shortcuts.controlShift" = "⌃⇧空格键";
 "shortcuts.unavailable" = "Skyfall 无法使用输入请求的快捷键";
+
+"voice.elevenLabs" = "ElevenLabs Scribe v2";
+"voice.elevenLabs.detail" = "云端实时语音识别 · 使用 ELEVENLABS_API_KEY 或 ~/.elevenlabs/api_key，无需下载模型。";
+"reply.elevenLabs" = "ElevenLabs Flash v2.5";
+"reply.elevenLabs.detail" = "通过 ElevenLabs API 播报回复（离线时回退至系统语音）。";
